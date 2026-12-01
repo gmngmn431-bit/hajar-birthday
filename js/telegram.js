@@ -11,14 +11,13 @@
   const MIN_GAP_MS = 2500;
   let lastSend = 0;
 
-  const isPlaceholder = (v) => !v || /توكن|ايدي|YOUR|TOKEN|CHAT_ID/i.test(String(v));
-  const enabled = () => !isPlaceholder(T.botToken) && !isPlaceholder(T.chatId);
+  const enabled = () => !!T.endpoint;
 
   class SendError extends Error {}
   const fail = (msg, detail) => { if (detail) console.error('[telegram]', detail); return new SendError(msg); };
 
   async function call(method, body, timeoutMs) {
-    if (!enabled()) throw fail('الإرسال غير مفعّل حالياً.', 'botToken/chatId غير مضبوطين في js/config.js');
+    if (!enabled()) throw fail('الإرسال غير مفعّل حالياً.', 'endpoint غير مضبوط في js/config.js');
     if (navigator.onLine === false) throw fail('ما كاينش انترنت دابا، عاودي جربي من بعد.');
     const now = Date.now();
     if (now - lastSend < MIN_GAP_MS) throw fail('تسناي ثواني وعاودي 🌸');
@@ -28,7 +27,7 @@
     const timer = setTimeout(() => ctrl.abort(), timeoutMs || 25000);
     let res, data = null;
     try {
-      res = await fetch('https://api.telegram.org/bot' + T.botToken + '/' + method, { method: 'POST', body, signal: ctrl.signal });
+      res = await fetch(T.endpoint + method, { method: 'POST', body, signal: ctrl.signal });
     } catch (e) {
       lastSend = 0;
       throw fail(e && e.name === 'AbortError' ? 'الإرسال خد بزاف د الوقت، عاودي جربي.' : 'مشكل فالكونيكسيون، عاودي جربي.', e);
@@ -48,7 +47,7 @@
   /** إرسال نص. label يظهر في أول الرسالة ليعرف عبداللطيف من أين جاءت */
   function sendText(label, text) {
     const body = new URLSearchParams();
-    body.set('chat_id', String(T.chatId));
+    body.set('chat_id', '0'); /* يُستبدل في الخادم */
     body.set('text', label + ':\n\n' + String(text).slice(0, CFG.maxMessageLength) + '\n\n🕒 ' + stamp());
     return call('sendMessage', body);
   }
@@ -60,7 +59,7 @@
     const caption = '🎤 تسجيل صوتي من هاجر\n🕒 ' + stamp();
     const make = (field) => {
       const f = new FormData();
-      f.append('chat_id', String(T.chatId));
+      f.append('chat_id', '0'); /* يُستبدل في الخادم */
       f.append(field, blob, 'hajar-voice.' + ext);
       f.append('caption', caption);
       if (field === 'voice' && durationSec) f.append('duration', String(Math.round(durationSec)));
