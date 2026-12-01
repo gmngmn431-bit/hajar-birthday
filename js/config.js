@@ -8,8 +8,8 @@ window.HB_CONFIG = {
      لهذا الغرض فقط، وإن تسرّب الرابط فاسحب التوكن من @BotFather (/revoke).
      مهم: افتح البوت في تيليجرام واضغط Start مرة واحدة، وإلا لن يستطيع مراسلتك. */
   telegram: {
-    botToken: "8510703785:AAEFDOdstbYH5EyZfwSIHQ8ZEhxzMqc5LaI",
-    chatId:   "6394424123",
+    // الإرسال يمر عبر خادم وسيط (Cloudflare Worker) يحتفظ بالتوكن سراً.
+    endpoint: "https://hajar-relay.abdoblmlih4.workers.dev/tg/",
   },
 
   /* ---- الكود السري للصندوق (غير حساس لحالة الأحرف). أي قيمة من القائمة تفتح القفل ---- */
